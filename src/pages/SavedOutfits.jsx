@@ -1,5 +1,6 @@
 import React from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
+import { toast } from "sonner";
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,22 +13,15 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export default function SavedOutfits() {
     const queryClient = useQueryClient();
-    const [currentUser, setCurrentUser] = React.useState(null);
-
-    React.useEffect(() => {
-        base44.auth.me().then(setCurrentUser).catch(() => {});
-    }, []);
 
     const { data: outfits = [], isLoading: outfitsLoading } = useQuery({
-        queryKey: ['outfits', currentUser?.email],
-        queryFn: () => base44.entities.Outfit.filter({ saved: true, created_by: currentUser.email }, '-created_date'),
-        enabled: !!currentUser
+        queryKey: ['outfits'],
+        queryFn: () => localClient.entities.Outfit.filter({ saved: true }, '-created_date'),
     });
 
     const { data: clothes = [] } = useQuery({
-        queryKey: ['clothes', currentUser?.email],
-        queryFn: () => base44.entities.ClothingItem.filter({ created_by: currentUser.email }),
-        enabled: !!currentUser
+        queryKey: ['clothes'],
+        queryFn: () => localClient.entities.ClothingItem.list('-created_date'),
     });
 
     const clothesMap = clothes.reduce((acc, item) => {
@@ -36,15 +30,23 @@ export default function SavedOutfits() {
     }, {});
 
     const handleDelete = async (outfitId) => {
-        await base44.entities.Outfit.delete(outfitId);
-        queryClient.invalidateQueries({ queryKey: ['outfits'] });
+        try {
+            await localClient.entities.Outfit.delete(outfitId);
+            queryClient.invalidateQueries({ queryKey: ['outfits'] });
+        } catch (error) {
+            toast.error(error.message || "That outfit could not be deleted.");
+        }
     };
 
     const handleMarkWorn = async (outfit) => {
-        await base44.entities.Outfit.update(outfit.id, {
-            worn_date: new Date().toISOString().split('T')[0]
-        });
-        queryClient.invalidateQueries({ queryKey: ['outfits'] });
+        try {
+            await localClient.entities.Outfit.update(outfit.id, {
+                worn_date: new Date().toISOString().split('T')[0]
+            });
+            queryClient.invalidateQueries({ queryKey: ['outfits'] });
+        } catch (error) {
+            toast.error(error.message || "That outfit could not be updated.");
+        }
     };
 
     const categoryIcons = {
@@ -57,16 +59,16 @@ export default function SavedOutfits() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50">
+        <div className="bg-[#FAF9F6]">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-8">
                     <div>
-                        <h1 className="text-3xl font-bold text-slate-900">Saved Outfits</h1>
-                        <p className="text-slate-500 mt-1">{outfits.length} outfit{outfits.length !== 1 ? 's' : ''} saved</p>
+                        <h1 className="text-3xl font-bold text-stone-900">Saved Outfits</h1>
+                        <p className="text-stone-500 mt-1">{outfits.length} outfit{outfits.length !== 1 ? 's' : ''} saved</p>
                     </div>
                     <Link to={createPageUrl("StyleMe")}>
-                        <Button className="bg-slate-900 hover:bg-slate-800">
+                        <Button className="bg-stone-800 hover:bg-stone-700">
                             <Sparkles className="w-4 h-4 mr-2" />
                             Create New
                         </Button>
@@ -76,20 +78,20 @@ export default function SavedOutfits() {
                 {outfitsLoading ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {Array(4).fill(0).map((_, i) => (
-                            <div key={i} className="h-64 bg-slate-200 rounded-xl animate-pulse" />
+                            <div key={i} className="h-64 bg-stone-200 rounded-xl animate-pulse" />
                         ))}
                     </div>
                 ) : outfits.length === 0 ? (
                     <div className="text-center py-20 bg-white rounded-2xl shadow-sm">
-                        <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-slate-100 flex items-center justify-center">
-                            <Heart className="w-10 h-10 text-slate-300" />
+                        <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-stone-100 flex items-center justify-center">
+                            <Heart className="w-10 h-10 text-stone-300" />
                         </div>
-                        <h3 className="text-lg font-medium text-slate-600">No saved outfits yet</h3>
-                        <p className="text-slate-400 mt-1 mb-4">
+                        <h3 className="text-lg font-medium text-stone-600">No saved outfits yet</h3>
+                        <p className="text-stone-400 mt-1 mb-4">
                             Generate and save outfits to see them here
                         </p>
                         <Link to={createPageUrl("StyleMe")}>
-                            <Button className="bg-slate-900 hover:bg-slate-800">
+                            <Button className="bg-stone-800 hover:bg-stone-700">
                                 Generate Your First Outfit
                             </Button>
                         </Link>
@@ -112,7 +114,7 @@ export default function SavedOutfits() {
                                             <div className="p-5">
                                                 <div className="flex items-start justify-between mb-4">
                                                     <div>
-                                                        <h3 className="font-semibold text-slate-900">{outfit.name || "Unnamed Outfit"}</h3>
+                                                        <h3 className="font-semibold text-stone-900">{outfit.name || "Unnamed Outfit"}</h3>
                                                         <div className="flex items-center gap-2 mt-1">
                                                             {outfit.occasion && (
                                                                 <Badge variant="secondary" className="capitalize">
@@ -120,7 +122,7 @@ export default function SavedOutfits() {
                                                                 </Badge>
                                                             )}
                                                             {outfit.worn_date && (
-                                                                <span className="text-xs text-slate-400 flex items-center gap-1">
+                                                                <span className="text-xs text-stone-400 flex items-center gap-1">
                                                                     <Calendar className="w-3 h-3" />
                                                                     Worn {format(new Date(outfit.worn_date), 'MMM d')}
                                                                 </span>
@@ -130,7 +132,7 @@ export default function SavedOutfits() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="text-slate-400 hover:text-red-500"
+                                                        className="text-stone-400 hover:text-[#a15c4d]"
                                                         onClick={() => handleDelete(outfit.id)}
                                                     >
                                                         <Trash2 className="w-4 h-4" />
@@ -141,7 +143,7 @@ export default function SavedOutfits() {
                                                     {outfitItems.map((item) => (
                                                         <div
                                                             key={item.id}
-                                                            className="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-slate-100"
+                                                            className="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-stone-100"
                                                         >
                                                             {item.image_url ? (
                                                                 <img 

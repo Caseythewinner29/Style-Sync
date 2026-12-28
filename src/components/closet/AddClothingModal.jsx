@@ -6,9 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { base44 } from '@/api/base44Client';
-import { Upload, Loader2, Link as LinkIcon, Wand2 } from "lucide-react";
+import { localClient, fileToDataUrl } from '@/api/localClient';
+import { Upload, Loader2, Trash2 } from "lucide-react";
 
 const CATEGORIES = ["tops", "bottoms", "dresses", "outerwear", "shoes", "accessories"];
 const OCCASIONS = ["casual", "work", "formal", "sport", "lounge"];
@@ -28,12 +27,16 @@ const EMPTY_FORM = {
 export default function AddClothingModal({ open, onClose, onSuccess, editItem = null }) {
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
-    const [scraping, setScraping] = useState(false);
-    const [addMode, setAddMode] = useState("manual");
-    const [linkUrl, setLinkUrl] = useState("");
+    const [deleting, setDeleting] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [error, setError] = useState("");
+    const [imageUrlInput, setImageUrlInput] = useState("");
     const [formData, setFormData] = useState(EMPTY_FORM);
 
     React.useEffect(() => {
+        setError("");
+        setConfirmDelete(false);
+        setImageUrlInput("");
         if (editItem) {
             setFormData({
                 name: editItem.name || "",
@@ -50,73 +53,71 @@ export default function AddClothingModal({ open, onClose, onSuccess, editItem = 
         }
     }, [editItem, open]);
 
+    // Photos stay on this device: the file is downscaled and stored with
+    // the item in localStorage (see fileToDataUrl).
     const handleFileUpload = async (e) => {
         const file = e.target.files[0];
+        e.target.value = "";
         if (!file) return;
         setUploading(true);
-        const { file_url } = await base44.integrations.Core.UploadFile({ file });
-        setFormData(prev => ({ ...prev, image_url: file_url }));
-        setUploading(false);
+        setError("");
+        try {
+            const dataUrl = await fileToDataUrl(file);
+            setFormData(prev => ({ ...prev, image_url: dataUrl }));
+        } catch (err) {
+            setError(err.message || "That photo could not be added.");
+        } finally {
+            setUploading(false);
+        }
     };
 
-    const handleImportLink = async () => {
-        if (!linkUrl) return;
-        setScraping(true);
-        const result = await base44.integrations.Core.InvokeLLM({
-            prompt: `Extract clothing item details from this product page URL: ${linkUrl}
-            
-Visit the page and extract:
-- Product name
-- Brand
-- Primary color
-- Category (must be one of: tops, bottoms, dresses, outerwear, shoes, accessories)
-- Suitable occasions (any of: casual, work, formal, sport, lounge)
-- Suitable seasons (any of: spring, summer, fall, winter)
-- Main product image URL (the best, largest product image you can find)
-
-Be precise with the category. For example: a t-shirt = tops, jeans = bottoms, sneakers = shoes.`,
-            add_context_from_internet: true,
-            response_json_schema: {
-                type: "object",
-                properties: {
-                    name: { type: "string" },
-                    brand: { type: "string" },
-                    color: { type: "string" },
-                    category: { type: "string" },
-                    occasion: { type: "array", items: { type: "string" } },
-                    season: { type: "array", items: { type: "string" } },
-                    image_url: { type: "string" }
-                }
-            }
-        });
-
-        setFormData(prev => ({
-            ...prev,
-            name: result.name || prev.name,
-            brand: result.brand || prev.brand,
-            color: result.color || prev.color,
-            category: CATEGORIES.includes(result.category) ? result.category : prev.category,
-            occasion: result.occasion?.filter(o => OCCASIONS.includes(o)) || prev.occasion,
-            season: result.season?.filter(s => SEASONS.includes(s)) || prev.season,
-            image_url: result.image_url || prev.image_url,
-        }));
-        setScraping(false);
-        setAddMode("manual");
+    const handleUseImageUrl = () => {
+        const url = imageUrlInput.trim();
+        if (!url) return;
+        if (!/^https?:\/\//i.test(url)) {
+            setError("Please paste a full image link starting with https://");
+            return;
+        }
+        setError("");
+        setFormData(prev => ({ ...prev, image_url: url }));
+        setImageUrlInput("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        if (editItem) {
-            await base44.entities.ClothingItem.update(editItem.id, formData);
-        } else {
-            await base44.entities.ClothingItem.create(formData);
+        setError("");
+        try {
+            if (editItem) {
+                await localClient.entities.ClothingItem.update(editItem.id, formData);
+            } else {
+                await localClient.entities.ClothingItem.create(formData);
+            }
+            setFormData(EMPTY_FORM);
+            onSuccess();
+            onClose();
+        } catch (err) {
+            setError(err.message || "That item could not be saved.");
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
-        setFormData(EMPTY_FORM);
-        setLinkUrl("");
-        onSuccess();
-        onClose();
+    };
+
+    const handleDelete = async () => {
+        if (!editItem) return;
+        setDeleting(true);
+        setError("");
+        try {
+            await localClient.entities.ClothingItem.delete(editItem.id);
+            setFormData(EMPTY_FORM);
+            onSuccess();
+            onClose();
+        } catch (err) {
+            setError(err.message || "That item could not be deleted.");
+        } finally {
+            setDeleting(false);
+            setConfirmDelete(false);
+        }
     };
 
     const toggleArrayItem = (field, value) => {
@@ -130,62 +131,24 @@ Be precise with the category. For example: a t-shirt = tops, jeans = bottoms, sn
 
     const handleClose = () => {
         setFormData(EMPTY_FORM);
-        setLinkUrl("");
-        setAddMode("manual");
+        setError("");
+        setConfirmDelete(false);
         onClose();
     };
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto bg-white">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-semibold">{editItem ? "Edit Item" : "Add New Item"}</DialogTitle>
                 </DialogHeader>
-
-                <Tabs value={addMode} onValueChange={setAddMode} className="mt-2">
-                    <TabsList className="w-full">
-                        <TabsTrigger value="manual" className="flex-1">Manual</TabsTrigger>
-                        <TabsTrigger value="link" className="flex-1">Import from Link</TabsTrigger>
-                    </TabsList>
-                </Tabs>
-
-                {addMode === "link" && (
-                    <div className="space-y-3 py-2">
-                        <Label>Paste a product link (e.g. Zara, H&M, ASOS...)</Label>
-                        <div className="flex gap-2">
-                            <Input
-                                value={linkUrl}
-                                onChange={(e) => setLinkUrl(e.target.value)}
-                                placeholder="https://www.zara.com/..."
-                                className="flex-1"
-                            />
-                            <Button
-                                type="button"
-                                onClick={handleImportLink}
-                                disabled={scraping || !linkUrl}
-                                className="bg-slate-900 hover:bg-slate-800 shrink-0"
-                            >
-                                {scraping ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                ) : (
-                                    <Wand2 className="w-4 h-4" />
-                                )}
-                            </Button>
-                        </div>
-                        {scraping && (
-                            <p className="text-sm text-slate-500 text-center animate-pulse">
-                                AI is reading the page and filling in details...
-                            </p>
-                        )}
-                    </div>
-                )}
 
                 <form onSubmit={handleSubmit} className="space-y-5 mt-2">
                     {/* Photo */}
                     <div className="space-y-2">
                         <Label>Photo</Label>
                         {formData.image_url ? (
-                            <div className="relative aspect-square w-full max-w-[200px] rounded-xl overflow-hidden">
+                            <div className="relative aspect-square w-full max-w-[200px] rounded-xl overflow-hidden bg-stone-100">
                                 <img src={formData.image_url} alt="Preview" className="w-full h-full object-cover" />
                                 <Button
                                     type="button"
@@ -198,17 +161,36 @@ Be precise with the category. For example: a t-shirt = tops, jeans = bottoms, sn
                                 </Button>
                             </div>
                         ) : (
-                            <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-slate-400 transition-colors">
-                                {uploading ? (
-                                    <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
-                                ) : (
-                                    <>
-                                        <Upload className="w-6 h-6 text-slate-400 mb-2" />
-                                        <span className="text-sm text-slate-500">Upload photo</span>
-                                    </>
-                                )}
-                                <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
-                            </label>
+                            <>
+                                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-stone-200 rounded-xl cursor-pointer hover:border-stone-400 transition-colors">
+                                    {uploading ? (
+                                        <Loader2 className="w-6 h-6 animate-spin text-stone-400" />
+                                    ) : (
+                                        <>
+                                            <Upload className="w-6 h-6 text-stone-400 mb-2" />
+                                            <span className="text-sm text-stone-500">Upload photo</span>
+                                            <span className="text-xs text-stone-400 mt-1">Stored on this device only</span>
+                                        </>
+                                    )}
+                                    <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+                                </label>
+                                <div className="flex gap-2">
+                                    <Input
+                                        value={imageUrlInput}
+                                        onChange={(e) => setImageUrlInput(e.target.value)}
+                                        placeholder="…or paste an image link"
+                                        className="flex-1"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={handleUseImageUrl}
+                                        disabled={!imageUrlInput.trim()}
+                                    >
+                                        Use link
+                                    </Button>
+                                </div>
+                            </>
                         )}
                     </div>
 
@@ -302,18 +284,54 @@ Be precise with the category. For example: a t-shirt = tops, jeans = bottoms, sn
                         <Label htmlFor="favorite" className="cursor-pointer">Mark as favorite</Label>
                     </div>
 
+                    {error && (
+                        <p className="text-sm text-[#a15c4d] bg-[#faf7f5] border border-[#eadfd9] rounded-lg px-3 py-2">
+                            {error}
+                        </p>
+                    )}
+
                     <div className="flex gap-3 pt-4">
                         <Button type="button" variant="outline" className="flex-1" onClick={handleClose}>
                             Cancel
                         </Button>
                         <Button
                             type="submit"
-                            className="flex-1 bg-slate-900 hover:bg-slate-800"
-                            disabled={loading || !formData.name || !formData.category}
+                            className="flex-1 bg-stone-800 hover:bg-stone-700"
+                            disabled={loading || uploading || !formData.name || !formData.category}
                         >
                             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : editItem ? "Save Changes" : "Add Item"}
                         </Button>
                     </div>
+
+                    {editItem && (
+                        confirmDelete ? (
+                            <div className="flex items-center gap-3 rounded-lg border border-[#eadfd9] bg-[#faf7f5] px-3 py-2">
+                                <p className="flex-1 text-sm text-stone-600">Delete this item from your closet?</p>
+                                <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
+                                    Keep
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    className="bg-[#a15c4d] hover:bg-[#8c4a3c] text-white"
+                                    onClick={handleDelete}
+                                    disabled={deleting}
+                                >
+                                    {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Delete"}
+                                </Button>
+                            </div>
+                        ) : (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                className="w-full text-stone-400 hover:text-[#a15c4d]"
+                                onClick={() => setConfirmDelete(true)}
+                            >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Delete item
+                            </Button>
+                        )
+                    )}
                 </form>
             </DialogContent>
         </Dialog>
