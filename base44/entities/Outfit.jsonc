@@ -1,0 +1,39 @@
+{
+  "name": "Outfit",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name or description of the outfit"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of clothing item IDs"
+    },
+    "occasion": {
+      "type": "string",
+      "enum": [
+        "casual",
+        "work",
+        "formal",
+        "sport",
+        "lounge"
+      ]
+    },
+    "worn_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date this outfit was worn"
+    },
+    "saved": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "items"
+  ]
+}
