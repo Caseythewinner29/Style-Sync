@@ -1,19 +1,19 @@
 # Style Sync
 
-Hi, I'm Casey, and I made Style Sync because I have a closet full of clothes and still somehow nothing to wear.
+Style Sync is an AI-assisted wardrobe application I developed to help users make better use of clothing they already own. The application creates a digital representation of a wardrobe and recommends outfit combinations appropriate to a selected occasion.
 
-Style Sync is my AI closet assistant. I add the clothes I actually own to my digital closet, and then it helps me put outfits together from my own wardrobe for whatever the occasion is. School day, dinner, something fancier - it works with what I already have instead of telling me to buy more.
+Rather than encouraging additional purchases, Style Sync focuses on visibility and recombination: identifying underused items, pairing pieces in new ways, and preserving successful outfits for future use.
 
-What it does:
+## Features
 
-- **My closet** - a digital version of my real wardrobe, organized so I can actually see what I own.
-- **Style Me** - get outfit ideas built from my own clothes for a specific occasion.
-- **Saved outfits** - keep the combinations that worked so I can wear them again without rethinking it.
-- **Settings** - tune it to my style so the suggestions actually sound like me.
+- **Digital closet:** Catalog and organize an existing wardrobe in a searchable format.
+- **Style Me:** Generate outfit recommendations from owned clothing for a specific occasion.
+- **Saved outfits:** Retain effective combinations for repeat use.
+- **Personal settings:** Adjust preferences so recommendations better reflect individual style.
 
-The whole point is using what I already own better. Half my closet was sitting there unworn just because I forgot about it or never thought to pair it with anything.
+I built Style Sync to address a common problem: a substantial wardrobe can still feel limited when its contents are difficult to review as a whole. By organizing that inventory and applying structured recommendations, the application supports more deliberate and efficient outfit selection.
 
-I originally built this on Base44 and copied the code here to GitHub so I have my own copy of it. The app still uses Base44 for its data and logins for now.
+The project was originally developed on Base44. Its source code is now maintained in this repository.
 
 ---
 
