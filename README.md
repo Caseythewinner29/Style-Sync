@@ -1,5 +1,7 @@
 # Style Sync
 
+**Live site:** [https://stylesyncbycasey.vercel.app](https://stylesyncbycasey.vercel.app)
+
 Style Sync is a wardrobe application I developed to help users make better use of clothing they already own. The application creates a digital representation of a wardrobe and recommends outfit combinations appropriate to a selected occasion.
 
 Rather than encouraging additional purchases, Style Sync focuses on visibility and recombination: identifying underused items, pairing pieces in new ways, and preserving successful outfits for future use.
