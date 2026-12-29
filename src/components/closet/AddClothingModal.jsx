@@ -148,7 +148,7 @@ export default function AddClothingModal({ open, onClose, onSuccess, editItem = 
                     <div className="space-y-2">
                         <Label>Photo</Label>
                         {formData.image_url ? (
-                            <div className="relative aspect-square w-full max-w-[200px] rounded-xl overflow-hidden bg-stone-100">
+                            <div className="relative aspect-square w-full max-w-[200px] rounded-xl overflow-hidden bg-slate-100">
                                 <img src={formData.image_url} alt="Preview" className="w-full h-full object-cover" />
                                 <Button
                                     type="button"
@@ -162,14 +162,14 @@ export default function AddClothingModal({ open, onClose, onSuccess, editItem = 
                             </div>
                         ) : (
                             <>
-                                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-stone-200 rounded-xl cursor-pointer hover:border-stone-400 transition-colors">
+                                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-slate-400 transition-colors">
                                     {uploading ? (
-                                        <Loader2 className="w-6 h-6 animate-spin text-stone-400" />
+                                        <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
                                     ) : (
                                         <>
-                                            <Upload className="w-6 h-6 text-stone-400 mb-2" />
-                                            <span className="text-sm text-stone-500">Upload photo</span>
-                                            <span className="text-xs text-stone-400 mt-1">Stored on this device only</span>
+                                            <Upload className="w-6 h-6 text-slate-400 mb-2" />
+                                            <span className="text-sm text-slate-500">Upload photo</span>
+                                            <span className="text-xs text-slate-400 mt-1">Stored on this device only</span>
                                         </>
                                     )}
                                     <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
@@ -285,7 +285,7 @@ export default function AddClothingModal({ open, onClose, onSuccess, editItem = 
                     </div>
 
                     {error && (
-                        <p className="text-sm text-[#a15c4d] bg-[#faf7f5] border border-[#eadfd9] rounded-lg px-3 py-2">
+                        <p className="text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-lg px-3 py-2">
                             {error}
                         </p>
                     )}
@@ -296,7 +296,7 @@ export default function AddClothingModal({ open, onClose, onSuccess, editItem = 
                         </Button>
                         <Button
                             type="submit"
-                            className="flex-1 bg-stone-800 hover:bg-stone-700"
+                            className="flex-1 bg-slate-800 hover:bg-slate-700"
                             disabled={loading || uploading || !formData.name || !formData.category}
                         >
                             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : editItem ? "Save Changes" : "Add Item"}
@@ -305,15 +305,15 @@ export default function AddClothingModal({ open, onClose, onSuccess, editItem = 
 
                     {editItem && (
                         confirmDelete ? (
-                            <div className="flex items-center gap-3 rounded-lg border border-[#eadfd9] bg-[#faf7f5] px-3 py-2">
-                                <p className="flex-1 text-sm text-stone-600">Delete this item from your closet?</p>
+                            <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                                <p className="flex-1 text-sm text-slate-600">Delete this item from your closet?</p>
                                 <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
                                     Keep
                                 </Button>
                                 <Button
                                     type="button"
                                     size="sm"
-                                    className="bg-[#a15c4d] hover:bg-[#8c4a3c] text-white"
+                                    className="bg-slate-900 hover:bg-slate-800 text-white"
                                     onClick={handleDelete}
                                     disabled={deleting}
                                 >
@@ -324,7 +324,7 @@ export default function AddClothingModal({ open, onClose, onSuccess, editItem = 
                             <Button
                                 type="button"
                                 variant="ghost"
-                                className="w-full text-stone-400 hover:text-[#a15c4d]"
+                                className="w-full text-slate-400 hover:text-rose-500"
                                 onClick={() => setConfirmDelete(true)}
                             >
                                 <Trash2 className="w-4 h-4 mr-2" />

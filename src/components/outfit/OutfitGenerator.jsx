@@ -70,13 +70,13 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
 
     return (
         <div className="space-y-6">
-            <Card className="bg-white border-stone-200 shadow-sm">
+            <Card className="bg-white border-slate-200 shadow-sm">
                 <CardContent className="p-6 space-y-4">
                     <div className="flex flex-col sm:flex-row gap-4 items-end">
                         <div className="flex-1 space-y-2 w-full">
-                            <Label className="text-stone-700">What's the occasion?</Label>
+                            <Label className="text-slate-700">What's the occasion?</Label>
                             <Select value={occasion} onValueChange={setOccasion}>
-                                <SelectTrigger className="bg-white border-stone-200 text-stone-800">
+                                <SelectTrigger className="bg-white border-slate-200 text-slate-800">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -89,7 +89,7 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
                         <Button
                             onClick={generateOutfit}
                             disabled={clothes.length === 0}
-                            className="w-full sm:w-auto bg-stone-800 text-white hover:bg-stone-700"
+                            className="w-full sm:w-auto bg-slate-800 text-white hover:bg-slate-700"
                         >
                             <Sparkles className="w-4 h-4 mr-2" />
                             Generate Outfit
@@ -99,7 +99,7 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
                     {/* Style direction toggle */}
                     <button
                         onClick={() => setShowStyleInput(!showStyleInput)}
-                        className="flex items-center gap-2 text-stone-500 hover:text-stone-700 transition-colors text-sm"
+                        className="flex items-center gap-2 text-slate-500 hover:text-slate-700 transition-colors text-sm"
                     >
                         <MessageSquare className="w-3.5 h-3.5" />
                         {showStyleInput ? "Hide" : "Add a style note (optional)"}
@@ -118,7 +118,7 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
                                     value={styleNote}
                                     onChange={(e) => setStyleNote(e.target.value)}
                                     placeholder="e.g. minimalist and clean, or one bold color…"
-                                    className="bg-white border-stone-200 text-stone-800 placeholder:text-stone-400 resize-none"
+                                    className="bg-white border-slate-200 text-slate-800 placeholder:text-slate-400 resize-none"
                                     rows={2}
                                 />
                                 <div className="flex flex-wrap gap-2">
@@ -126,7 +126,7 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
                                         <button
                                             key={s}
                                             onClick={() => setStyleNote(s)}
-                                            className="text-xs px-3 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200 transition-colors"
+                                            className="text-xs px-3 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
                                         >
                                             {s}
                                         </button>
@@ -139,8 +139,8 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
             </Card>
 
             {notice && (
-                <div className="text-center py-10 bg-white rounded-2xl border border-stone-200 px-6">
-                    <p className="text-stone-600">{notice}</p>
+                <div className="text-center py-10 bg-white rounded-2xl border border-slate-200 px-6">
+                    <p className="text-slate-600">{notice}</p>
                 </div>
             )}
 
@@ -155,8 +155,8 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
                     >
                         <div className="flex items-start justify-between gap-4">
                             <div className="flex-1">
-                                <h3 className="text-xl font-semibold text-stone-800">{generatedOutfit.name}</h3>
-                                <p className="text-stone-500 text-sm mt-1 leading-relaxed">{generatedOutfit.explanation}</p>
+                                <h3 className="text-xl font-semibold text-slate-800">{generatedOutfit.name}</h3>
+                                <p className="text-slate-500 text-sm mt-1 leading-relaxed">{generatedOutfit.explanation}</p>
                             </div>
                             <div className="flex gap-2 shrink-0">
                                 <Button
@@ -170,7 +170,7 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
                                 <Button
                                     onClick={handleSaveOutfit}
                                     disabled={saving}
-                                    className="bg-stone-800 hover:bg-stone-700"
+                                    className="bg-slate-800 hover:bg-slate-700"
                                 >
                                     {saving ? (
                                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -191,7 +191,7 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
                                     transition={{ delay: index * 0.1 }}
                                 >
                                     <Card className="overflow-hidden bg-white">
-                                        <div className="aspect-square bg-stone-100 relative">
+                                        <div className="aspect-square bg-slate-100 relative">
                                             {item.image_url ? (
                                                 <img
                                                     src={item.image_url}
@@ -206,7 +206,7 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
                                         </div>
                                         <div className="p-3">
                                             <p className="font-medium text-sm truncate">{item.name}</p>
-                                            <p className="text-xs text-stone-500 capitalize">{item.category}</p>
+                                            <p className="text-xs text-slate-500 capitalize">{item.category}</p>
                                         </div>
                                     </Card>
                                 </motion.div>
@@ -218,11 +218,11 @@ export default function OutfitGenerator({ clothes, onSaveOutfit }) {
 
             {!generatedOutfit && !notice && (
                 <div className="text-center py-16">
-                    <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-stone-100 flex items-center justify-center">
-                        <Sparkles className="w-10 h-10 text-stone-300" />
+                    <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-slate-100 flex items-center justify-center">
+                        <Sparkles className="w-10 h-10 text-slate-300" />
                     </div>
-                    <h3 className="text-lg font-medium text-stone-600">Ready to style you</h3>
-                    <p className="text-stone-400 mt-1">Select an occasion and click generate</p>
+                    <h3 className="text-lg font-medium text-slate-600">Ready to style you</h3>
+                    <p className="text-slate-400 mt-1">Select an occasion and click generate</p>
                 </div>
             )}
         </div>

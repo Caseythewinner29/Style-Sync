@@ -19,11 +19,11 @@ export default function ClothingCard({ item, onClick, onEdit, selected }) {
         <Card 
             onClick={onClick}
             className={cn(
-                "group relative overflow-hidden cursor-pointer bg-white transition-all duration-300 hover:shadow-md hover:-transtone-y-0.5",
-                selected && "ring-2 ring-stone-700 ring-offset-2"
+                "group relative overflow-hidden cursor-pointer bg-white transition-all duration-300 hover:shadow-md hover:-translate-y-0.5",
+                selected && "ring-2 ring-slate-700 ring-offset-2"
             )}
         >
-            <div className="aspect-square bg-stone-100 relative overflow-hidden">
+            <div className="aspect-square bg-slate-100 relative overflow-hidden">
                 {item.image_url ? (
                     <img 
                         src={item.image_url} 
@@ -38,7 +38,7 @@ export default function ClothingCard({ item, onClick, onEdit, selected }) {
                 
                 {item.favorite && (
                     <div className="absolute top-3 right-3">
-                        <Heart className="w-5 h-5 fill-[#a15c4d] text-[#a15c4d]" />
+                        <Heart className="w-5 h-5 fill-rose-500 text-rose-500" />
                     </div>
                 )}
 
@@ -56,14 +56,14 @@ export default function ClothingCard({ item, onClick, onEdit, selected }) {
             </div>
             
             <div className="p-4">
-                <h3 className="font-medium text-stone-900 truncate">{item.name}</h3>
+                <h3 className="font-medium text-slate-900 truncate">{item.name}</h3>
                 <div className="flex items-center gap-2 mt-2">
                     <Badge variant="secondary" className="text-xs capitalize">
                         {item.category}
                     </Badge>
                     {item.color && (
                         <div 
-                            className="w-4 h-4 rounded-full border border-stone-200"
+                            className="w-4 h-4 rounded-full border border-slate-200"
                             style={{ backgroundColor: item.color.toLowerCase() }}
                         />
                     )}

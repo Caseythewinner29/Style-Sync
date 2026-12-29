@@ -13,14 +13,19 @@ const navItems = [
     { name: "Settings", icon: Settings, page: "Settings" },
 ];
 
-// Calm, neutral themes only: warm off-white backgrounds, charcoal text,
-// and one muted earthy accent each. No gradients or glows.
 const THEMES = {
-    sage:  { primary: "#292524", accent: "#4a6fa5", bg: "#FAF9F6", nav: "rgba(250,249,246,0.92)", border: "#e7e5e4" },
-    slate: { primary: "#1e293b", accent: "#5b6b73", bg: "#f8f8f7", nav: "rgba(248,248,247,0.92)", border: "#e2e8f0" },
-    sand:  { primary: "#44403c", accent: "#8a7d6b", bg: "#faf8f4", nav: "rgba(250,248,244,0.92)", border: "#e7e2d9" },
-    clay:  { primary: "#3f2d26", accent: "#a15c4d", bg: "#faf7f5", nav: "rgba(250,247,245,0.92)", border: "#eadfd9" },
-    stone: { primary: "#292524", accent: "#78716c", bg: "#fafaf9", nav: "rgba(250,250,249,0.92)", border: "#e7e5e4" },
+    slate:   { primary: "#0f172a", accent: "#6366f1",  bg: "#f8fafc", nav: "rgba(255,255,255,0.85)", border: "#e2e8f0" },
+    rose:    { primary: "#881337", accent: "#f43f5e",  bg: "#fff1f2", nav: "rgba(255,241,242,0.9)", border: "#fecdd3" },
+    emerald: { primary: "#064e3b", accent: "#10b981",  bg: "#f0fdf4", nav: "rgba(240,253,244,0.9)", border: "#bbf7d0" },
+    violet:  { primary: "#2e1065", accent: "#8b5cf6",  bg: "#faf5ff", nav: "rgba(250,245,255,0.9)", border: "#ddd6fe" },
+    amber:   { primary: "#78350f", accent: "#f59e0b",  bg: "#fffbeb", nav: "rgba(255,251,235,0.9)", border: "#fde68a" },
+    sky:     { primary: "#0c4a6e", accent: "#0ea5e9",  bg: "#f0f9ff", nav: "rgba(240,249,255,0.9)", border: "#bae6fd" },
+};
+
+const EXTRA_THEMES = {
+    blush: { primary: "#6b2f4a", accent: "#ec4899", bg: "#fdf2f8", nav: "rgba(253,242,248,0.9)", border: "#fbcfe8" },
+    sand:  { primary: "#44403c", accent: "#d97706", bg: "#fafaf9", nav: "rgba(250,250,249,0.9)", border: "#e7e5e4" },
+    dusk:  { primary: "#1e1b4b", accent: "#818cf8", bg: "#f5f5f5", nav: "rgba(245,245,245,0.9)", border: "#e0e0e0" },
 };
 
 const FONTS = {
@@ -32,7 +37,7 @@ const FONTS = {
 
 function getSettings() {
     return {
-        theme: localStorage.getItem('si_theme') || 'sage',
+        theme: localStorage.getItem('si_theme') || 'slate',
         font: localStorage.getItem('si_font') || 'inter',
         card: localStorage.getItem('si_card') || 'rounded',
         nav: localStorage.getItem('si_nav') || 'icons_text',
@@ -49,26 +54,22 @@ export default function Layout({ children, currentPageName }) {
         return () => window.removeEventListener('si_settings_changed', handler);
     }, []);
 
-    // Older saved theme names that no longer exist fall back to sage.
-    const theme = THEMES[settings.theme] || THEMES.sage;
+    const theme = THEMES[settings.theme] || EXTRA_THEMES[settings.theme] || THEMES.slate;
     const fontFamily = FONTS[settings.font] || FONTS.inter;
     const navStyle = settings.nav || 'icons_text';
 
     const brand = (
         <>
             <div
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-base"
-                style={{ backgroundColor: `${theme.accent}26` }}
-                aria-hidden="true"
-            >
-                👗
+                className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: theme.primary }}>
+                <Sparkles className="w-4 h-4 text-white" />
             </div>
             <span className="font-bold text-lg" style={{ color: theme.primary }}>Style Sync</span>
         </>
     );
 
     return (
-        <div style={{ backgroundColor: theme.bg, fontFamily }} className="min-h-screen flex flex-col text-stone-800">
+        <div style={{ backgroundColor: theme.bg, fontFamily }} className="min-h-screen flex flex-col text-slate-800">
             <style>{`
                 :root {
                     --si-primary: ${theme.primary};
@@ -99,8 +100,8 @@ export default function Layout({ children, currentPageName }) {
                                         variant="ghost"
                                         className={cn("gap-2 transition-colors")}
                                         style={currentPageName === item.page
-                                            ? { backgroundColor: `${theme.accent}1f`, color: theme.primary }
-                                            : { color: '#78716c' }
+                                            ? { backgroundColor: `${theme.primary}15`, color: theme.primary }
+                                            : { color: '#64748b' }
                                         }
                                     >
                                         {navStyle !== 'text_only' && <item.icon className="w-4 h-4" />}
@@ -139,8 +140,8 @@ export default function Layout({ children, currentPageName }) {
                                     variant="ghost"
                                     className="w-full justify-start gap-2"
                                     style={currentPageName === item.page
-                                        ? { backgroundColor: `${theme.accent}1f`, color: theme.primary }
-                                        : { color: '#78716c' }
+                                        ? { backgroundColor: `${theme.primary}15`, color: theme.primary }
+                                        : { color: '#64748b' }
                                     }
                                 >
                                     <item.icon className="w-4 h-4" />
@@ -157,7 +158,7 @@ export default function Layout({ children, currentPageName }) {
             </main>
 
             <footer className="max-w-7xl w-full mx-auto px-4 pb-8 pt-2 text-center">
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-slate-400">
                     © {new Date().getFullYear()} Casey Goldstein. All rights reserved.
                 </p>
             </footer>
