@@ -16,7 +16,7 @@ const navItems = [
 // Calm, neutral themes only: warm off-white backgrounds, charcoal text,
 // and one muted earthy accent each. No gradients or glows.
 const THEMES = {
-    sage:  { primary: "#292524", accent: "#5f7161", bg: "#FAF9F6", nav: "rgba(250,249,246,0.92)", border: "#e7e5e4" },
+    sage:  { primary: "#292524", accent: "#4a6fa5", bg: "#FAF9F6", nav: "rgba(250,249,246,0.92)", border: "#e7e5e4" },
     slate: { primary: "#1e293b", accent: "#5b6b73", bg: "#f8f8f7", nav: "rgba(248,248,247,0.92)", border: "#e2e8f0" },
     sand:  { primary: "#44403c", accent: "#8a7d6b", bg: "#faf8f4", nav: "rgba(250,248,244,0.92)", border: "#e7e2d9" },
     clay:  { primary: "#3f2d26", accent: "#a15c4d", bg: "#faf7f5", nav: "rgba(250,247,245,0.92)", border: "#eadfd9" },
