@@ -14,7 +14,7 @@ const navItems = [
 ];
 
 const THEMES = {
-    slate:   { primary: "#0f172a", accent: "#6366f1",  bg: "#f8fafc", nav: "rgba(255,255,255,0.85)", border: "#e2e8f0" },
+    slate:   { primary: "#0f172a", accent: "#6366f1",  bg: "#F6F8FC", nav: "rgba(246,248,252,0.88)", border: "#D7E2F0" },
     rose:    { primary: "#881337", accent: "#f43f5e",  bg: "#fff1f2", nav: "rgba(255,241,242,0.9)", border: "#fecdd3" },
     emerald: { primary: "#064e3b", accent: "#10b981",  bg: "#f0fdf4", nav: "rgba(240,253,244,0.9)", border: "#bbf7d0" },
     violet:  { primary: "#2e1065", accent: "#8b5cf6",  bg: "#faf5ff", nav: "rgba(250,245,255,0.9)", border: "#ddd6fe" },
@@ -80,6 +80,12 @@ export default function Layout({ children, currentPageName }) {
                 .si-btn-primary { background-color: ${theme.primary} !important; }
                 .si-btn-primary:hover { opacity: 0.85 !important; }
                 .si-accent-text { color: ${theme.accent} !important; }
+                ${(!THEMES[settings.theme] && !EXTRA_THEMES[settings.theme]) || settings.theme === 'slate' ? `
+                .bg-white { background-color: #EDF2F9 !important; }
+                .bg-slate-50 { background-color: #F6F8FC !important; }
+                .bg-slate-100 { background-color: #EDF2F9 !important; }
+                .border-slate-100, .border-slate-200 { border-color: #D7E2F0 !important; }
+                ` : ''}
             `}</style>
 
             {/* Desktop Nav */}

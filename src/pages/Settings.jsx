@@ -8,7 +8,7 @@ import { localClient } from "@/api/localClient";
 import { cn } from "@/lib/utils";
 
 const THEMES = [
-    { id: "slate",   name: "Midnight",  primary: "#0f172a", accent: "#6366f1", bg: "#f8fafc",  preview: ["#0f172a", "#6366f1", "#f8fafc"] },
+    { id: "slate",   name: "Midnight",  primary: "#0f172a", accent: "#6366f1", bg: "#F6F8FC",  preview: ["#0f172a", "#6366f1", "#F6F8FC"] },
     { id: "rose",    name: "Rose",      primary: "#881337", accent: "#f43f5e", bg: "#fff1f2",  preview: ["#881337", "#f43f5e", "#fff1f2"] },
     { id: "emerald", name: "Forest",    primary: "#064e3b", accent: "#10b981", bg: "#f0fdf4",  preview: ["#064e3b", "#10b981", "#f0fdf4"] },
     { id: "violet",  name: "Violet",    primary: "#2e1065", accent: "#8b5cf6", bg: "#faf5ff",  preview: ["#2e1065", "#8b5cf6", "#faf5ff"] },
